@@ -1,6 +1,6 @@
 // 手势资源本地缓存：第一次打开时在后台把模型/wasm 存进 Cache Storage，
 // 之后每次打开都从本机直接读，不再走网络。缓存名带版本号，换模型时改版本号即可失效旧缓存。
-const CACHE = 'gesture-assets-v1';
+const CACHE = 'gesture-assets-v2';
 const ASSETS = [
     './assets/vendor/mediapipe/vision_bundle.mjs',
     './assets/vendor/mediapipe/wasm/vision_wasm_internal.js',

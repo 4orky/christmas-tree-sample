@@ -4,7 +4,7 @@
  * Cache Storage，下次打开直接读本机。预下载失败不影响任何功能，
  * 点按钮时 initGestures 会自己再正常加载一遍。
  */
-const CACHE = 'gesture-assets-v1';
+const CACHE = 'gesture-assets-v2';
 
 // 浏览器是否支持 WebAssembly SIMD（MediaPipe 运行时二选一，只预下载用得上的那个）
 function supportsSimd() {
@@ -18,6 +18,9 @@ function supportsSimd() {
 }
 
 export async function warmGestures(buttonId) {
+    // 省流模式 / 2G 网络不预下载，别和页面抢带宽；点按钮时照常加载
+    const conn = navigator.connection;
+    if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
     const btn = document.getElementById(buttonId);
     const wasmBase = './assets/vendor/mediapipe/wasm/';
     const wasmFile = supportsSimd() ? 'vision_wasm_internal.wasm' : 'vision_wasm_nosimd_internal.wasm';

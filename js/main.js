@@ -7,7 +7,6 @@ import { createTree, createDust, updateStar } from './tree.js';
 import { createSnow, updateSnow } from './snow.js';
 import { initPhotos, loadInitialPhotos } from './photos.js';
 import { updateParticles } from './particle.js';
-import { initGestures } from './gestures.js';
 import { warmGestures } from './preload.js';
 import { initUI, hideLoader, setStatus } from './ui.js';
 import { initDemo, isDemoMode, updateDemo } from './demo.js';
@@ -35,8 +34,11 @@ function boot() {
     animate();
     hideLoader();
 
-    // 后台预下载手势资源（带进度显示在按钮上），点按钮时直接秒开
-    warmGestures('gesture-start');
+    // 后台预下载手势资源（带进度显示在按钮上），点按钮时直接秒开。
+    // 延迟到页面 load 后 3 秒再开始，绝不和页面自身的加载抢带宽。
+    const kickWarm = () => setTimeout(() => warmGestures('gesture-start'), 3000);
+    if (document.readyState === 'complete') kickWarm();
+    else window.addEventListener('load', kickWarm);
 
     loadInitialPhotos();
 
@@ -56,9 +58,11 @@ function boot() {
     });
 }
 
-function startGestures() {
+async function startGestures() {
     const startBtn = document.getElementById('gesture-start');
     setStatus('正在加载手势模型…');
+    // 手势引擎（含 864KB 的 vision_bundle）按需动态加载，不进首屏包
+    const { initGestures } = await import('./gestures.js');
     initGestures().then((ok) => {
         if (ok) {
             if (startBtn) startBtn.textContent = '手势已开启';
