@@ -69,6 +69,7 @@
 
     <script type="module" src="js/main.js"></script>
     <div id="wx-tip" hidden style="position:fixed;top:0;left:0;right:0;z-index:200;padding:10px 16px;background:rgba(120,20,20,0.92);color:#fff;font-size:13px;line-height:1.6;text-align:center;">微信里打不开摄像头，请点右上角「···」，选择「在浏览器中打开」，再点开启手势。</div>
-    <script>if (/MicroMessenger/i.test(navigator.userAgent)) { document.getElementById('wx-tip').hidden = false; }</script>
+    <script>if (/MicroMessenger/i.test(navigator.userAgent)) { document.getElementById('wx-tip').hidden = false; }
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function () {}); }</script>
 </body>
 </html>

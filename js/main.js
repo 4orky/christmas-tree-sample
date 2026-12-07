@@ -8,6 +8,7 @@ import { createSnow, updateSnow } from './snow.js';
 import { initPhotos, loadInitialPhotos } from './photos.js';
 import { updateParticles } from './particle.js';
 import { initGestures } from './gestures.js';
+import { warmGestures } from './preload.js';
 import { initUI, hideLoader, setStatus } from './ui.js';
 import { initDemo, isDemoMode, updateDemo } from './demo.js';
 import { particleSystem } from './particle.js';
@@ -33,6 +34,9 @@ function boot() {
     // 旧版本要 await 完 MediaPipe 才调 animate()，模型下载失败就是一片永久黑屏。
     animate();
     hideLoader();
+
+    // 后台预下载手势资源（带进度显示在按钮上），点按钮时直接秒开
+    warmGestures('gesture-start');
 
     loadInitialPhotos();
 
