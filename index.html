@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Merry Christmas · 3D 手势圣诞树</title>
-    <meta name="description" content="3D 手势圣诞树：握拳粒子聚成树，张掌散成星云，捏合手指放大照片。">
+    <meta name="description" content="3D 手势圣诞树：握拳粒子聚成树，张掌散成星云，伸手指放大照片。">
     <meta name="theme-color" content="#050d1a">
 
     <!-- 分享到社交平台时的预览卡片 -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="Merry Christmas · 3D 手势圣诞树">
-    <meta property="og:description" content="Merry Christmas · 打开链接，握拳聚树、张掌散开、捏合放大照片。">
+    <meta property="og:description" content="Merry Christmas · 打开链接，握拳聚树、张掌散开、伸手指放大照片。">
     <meta property="og:url" content="https://4orky.github.io/christmas-tree-sample/">
     <meta property="og:image" content="https://4orky.github.io/christmas-tree-sample/assets/og-image.png">
     <meta property="og:image:width" content="1200">
@@ -54,10 +54,54 @@
         <div id="status-info">Initializing…</div>
     </div>
 
+    <button id="music-btn" type="button" aria-label="音乐">&#9836; 音乐</button>
+    <div id="music-panel" hidden>
+        <button id="music-toggle" type="button">暂停</button>
+        <span class="music-vol-label">音量</span>
+        <input id="music-vol" type="range" min="0" max="100" value="50" step="1" aria-label="音量大小">
+        <span id="music-vol-val">50%</span>
+    </div>
+    <audio id="bgm" src="assets/jingle-bells.mp3" loop preload="metadata"></audio>
+    <style>
+    #music-btn { position: fixed; top: 14px; right: 96px; z-index: 90; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,215,130,0.55); background: rgba(5,13,26,0.55); color: #ffe9b0; font-size: 13px; cursor: pointer; }
+    #music-panel { position: fixed; top: 52px; right: 14px; z-index: 90; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255,215,130,0.55); background: rgba(5,13,26,0.78); color: #ffe9b0; font-size: 13px; }
+    #music-panel[hidden] { display: none; }
+    #music-toggle { padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(255,215,130,0.55); background: transparent; color: #ffe9b0; font-size: 13px; cursor: pointer; }
+    #music-vol { width: 110px; accent-color: #ffd782; }
+    </style>
+    <script>
+    (function () {
+        var audio = document.getElementById('bgm');
+        var btn = document.getElementById('music-btn');
+        var panel = document.getElementById('music-panel');
+        var toggle = document.getElementById('music-toggle');
+        var vol = document.getElementById('music-vol');
+        var volVal = document.getElementById('music-vol-val');
+        audio.volume = 0.5;
+        function syncToggle() { toggle.textContent = audio.paused ? '播放' : '暂停'; }
+        btn.addEventListener('click', function () {
+            var opening = panel.hidden;
+            panel.hidden = !opening;
+            if (opening && audio.paused) { audio.play().catch(function () {}); }
+            syncToggle();
+        });
+        toggle.addEventListener('click', function () {
+            if (audio.paused) { audio.play().catch(function () {}); } else { audio.pause(); }
+            syncToggle();
+        });
+        vol.addEventListener('input', function () {
+            audio.volume = vol.value / 100;
+            volVal.textContent = vol.value + '%';
+        });
+        audio.addEventListener('play', syncToggle);
+        audio.addEventListener('pause', syncToggle);
+    })();
+    </script>
     <button id="help-btn" type="button">说明</button>
     <div id="help-panel" hidden>
         <button id="help-close" type="button" aria-label="关闭">×</button>
-        <p>使用说明：点『开启手势』并允许使用摄像头。握紧拳头，粒子聚成圣诞树；张开手掌，圣诞树散成星云，左右移动手掌可以旋转视角；捏合手指，随机放大一张照片；伸出 1、2、3 根手指，分别放大第 1、2、3 张照片。</p>
+        <p>使用说明：点『开启手势』并允许使用摄像头。握紧拳头，粒子聚成圣诞树；张开手掌，圣诞树散成星云，左右移动手掌可以旋转视角；伸出 1、2、3、4、5 根手指并保持一下，分别放大第 1、2、3、4、5 张照片。也可以点左上角『看照片』，选序号放大看。</p>
+        <p style="margin-top:8px;font-size:12px;opacity:0.75">音乐：Jingle Bells · Kevin MacLeod（CC BY 3.0）</p>
     </div>
     <script>
     (function () {
