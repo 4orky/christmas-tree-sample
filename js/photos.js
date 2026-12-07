@@ -201,3 +201,64 @@ export function handleImageUpload(event) {
         );
     });
 }
+
+/** 加载一张图为纹理；失败 resolve null，不抛错。 */
+function loadTexture(url) {
+    return new Promise((resolve) => {
+        textureLoader.load(
+            url,
+            (texture) => {
+                texture.colorSpace = THREE.SRGBColorSpace;
+                resolve(texture);
+            },
+            undefined,
+            () => resolve(null)
+        );
+    });
+}
+
+/**
+ * 清空当前所有照片（网格 + 粒子条目 + 纹理释放）。
+ * 框体几何/材质是全局共享的，不能 dispose。
+ */
+export function clearPhotos() {
+    for (let i = particleSystem.length - 1; i >= 0; i--) {
+        if (particleSystem[i].type === 'PHOTO') particleSystem.splice(i, 1);
+    }
+    while (photoMeshGroup.children.length) {
+        const group = photoMeshGroup.children[0];
+        photoMeshGroup.remove(group);
+        group.traverse((obj) => {
+            if (obj.isMesh && obj.material && obj.material.map) {
+                obj.material.map.dispose();
+                obj.material.dispose();
+                obj.geometry.dispose();
+            }
+        });
+    }
+}
+
+/**
+ * 访客自定义照片（2026-12-07 用户定版）：把用户选的图（最多 5 张）
+ * 整体替换当前照片。先全部加载成功再换，免得中途失败把树弄空；
+ * 一张都没读出来时返回 0，原照片保持不动。返回实际放进的张数。
+ */
+export async function setCustomPhotos(files) {
+    const picked = Array.from(files || [])
+        .filter((f) => f.type && f.type.startsWith('image/'))
+        .slice(0, 5);
+    if (!picked.length) return 0;
+
+    const textures = [];
+    for (const file of picked) {
+        const url = URL.createObjectURL(file);
+        const texture = await loadTexture(url);
+        URL.revokeObjectURL(url);
+        if (texture) textures.push(texture);
+    }
+    if (!textures.length) return 0;
+
+    clearPhotos();
+    for (const texture of textures) addPhotoToScene(texture);
+    return textures.length;
+}

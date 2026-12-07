@@ -8,6 +8,7 @@
 import { STATE } from './config.js';
 import { isDemoMode } from './demo.js';
 import { particleSystem } from './particle.js';
+import { setCustomPhotos } from './photos.js';
 
 let statusEl = null;
 let debugEl = null;
@@ -86,13 +87,16 @@ function initPhotoPicker() {
         '#photo-panel .photo-num { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255,215,130,0.55); background: transparent; color: #ffe9b0; font-size: 13px; cursor: pointer; padding: 0; }',
         '#photo-panel .photo-num.active { background: rgba(255,215,130,0.85); color: #231a04; }',
         '#photo-panel .photo-all { padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(255,215,130,0.55); background: transparent; color: #ffe9b0; font-size: 13px; cursor: pointer; }',
+        '#photo-panel { flex-wrap: wrap; max-width: 78vw; }',
+        '#photo-panel .photo-upload { padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(255,215,130,0.85); background: rgba(255,215,130,0.16); color: #ffe9b0; font-size: 13px; cursor: pointer; }',
+        '#photo-panel .photo-upload[disabled] { opacity: 0.5; cursor: default; }',
     ].join('\n');
     document.head.appendChild(style);
 
     const btn = document.createElement('button');
     btn.id = 'photo-btn';
     btn.type = 'button';
-    btn.textContent = '看照片';
+    btn.textContent = '我的照片';
     document.body.appendChild(btn);
 
     const panel = document.createElement('div');
@@ -102,8 +106,40 @@ function initPhotoPicker() {
 
     let activeNum = 0;
 
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/*';
+    fileInput.multiple = true;
+    fileInput.style.display = 'none';
+    document.body.appendChild(fileInput);
+
+    fileInput.addEventListener('change', async () => {
+        const files = Array.from(fileInput.files || []);
+        fileInput.value = '';
+        if (!files.length) return;
+        const uploadBtn = panel.querySelector('.photo-upload');
+        if (uploadBtn) uploadBtn.disabled = true;
+        setStatus('正在把你的照片放进树…');
+        const n = await setCustomPhotos(files);
+        if (n > 0) {
+            activeNum = 0;
+            STATE.mode = 'TREE';
+            STATE.focusTarget = null;
+            setStatus(`已放进 ${n} 张你的照片`);
+        } else {
+            setStatus('这几张没读出来，换 JPG / PNG 再试');
+        }
+        renderPanel();
+    });
+
     function renderPanel() {
         panel.innerHTML = '';
+        const upload = document.createElement('button');
+        upload.type = 'button';
+        upload.className = 'photo-upload';
+        upload.textContent = '＋ 选照片放进树（最多 5 张）';
+        upload.addEventListener('click', () => fileInput.click());
+        panel.appendChild(upload);
         const photos = particleSystem.filter((p) => p.type === 'PHOTO').slice(0, 5);
         if (!photos.length) {
             const hint = document.createElement('span');
