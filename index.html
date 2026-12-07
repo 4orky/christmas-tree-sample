@@ -45,54 +45,10 @@
         <h1>Merry Christmas</h1>
         <p class="dedication">小鹿 &amp; 阿哲<br>愿这一树星光，都照向你</p>
 
-        <div class="controls-wrapper">
-            <div class="btn-group">
-                <label class="upload-btn">
-                    Select Folder
-                    <input type="file" id="folder-input" webkitdirectory directory multiple>
-                </label>
-
-                <label class="upload-btn">
-                    Select Files
-                    <input type="file" id="file-input" multiple accept="image/*">
-                </label>
-            </div>
-            <div class="btn-group">
-                <button class="upload-btn" id="save-btn" type="button">Save Image</button>
-                <button class="upload-btn" id="help-btn" type="button">Controls</button>
-            </div>
-            <p class="hint-text">
-                拖拽旋转 · 滚轮缩放<br>
-                H 隐藏界面 · T 聚成树 · S 散开 · D 调试
-            </p>
-        </div>
-    </div>
-
-    <!-- 首次进入的引导：不讲清楚要做什么手势，用户开了摄像头也只会发愣 -->
-    <div id="onboarding" hidden>
-        <div class="onboarding-card">
-            <h2>用手势控制这棵树</h2>
-            <ul class="gesture-list">
-                <li>
-                    <span class="gesture-emoji">✊</span>
-                    <strong>握拳</strong>
-                    <span>粒子聚合成圣诞树</span>
-                </li>
-                <li>
-                    <span class="gesture-emoji">🖐️</span>
-                    <strong>张开手掌</strong>
-                    <span>炸裂成星云，左右移动手掌转动视角</span>
-                </li>
-                <li>
-                    <span class="gesture-emoji">🤏</span>
-                    <strong>捏合手指</strong>
-                    <span>随机抓一张照片放大到眼前</span>
-                </li>
-            </ul>
-            <p class="onboarding-note">
-                没有摄像头也能玩：拖拽旋转、滚轮缩放，<kbd>T</kbd> / <kbd>S</kbd> 切换形态。
-            </p>
-            <button class="upload-btn onboarding-start" id="onboarding-close" type="button">开始</button>
+        <!-- 访客侧不留任何改内容的控件：照片与文案在部署时写死，只留开启手势的按钮和使用说明 -->
+        <div class="start-wrapper">
+            <button class="upload-btn gesture-start" id="gesture-start" type="button">点这里开启手势</button>
+            <p class="usage-text">使用说明：点『开启手势』并允许使用摄像头。握紧拳头，粒子聚成圣诞树；张开手掌，圣诞树散成星云，左右移动手掌可以旋转视角；捏合手指，随机放大一张照片；伸出 1、2、3 根手指，分别放大第 1、2、3 张照片。</p>
         </div>
     </div>
 

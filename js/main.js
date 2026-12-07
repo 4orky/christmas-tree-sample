@@ -38,10 +38,34 @@ function boot() {
 
     if (isDemoMode()) return;
 
+    // 手势改由「点这里开启手势」按钮触发：getUserMedia 在不少浏览器里
+    // 需要用户手势上下文，而且使用说明写的就是这个流程，行为要对得上。
+    const startBtn = document.getElementById('gesture-start');
+    if (!startBtn) {
+        startGestures();
+        return;
+    }
+    startBtn.addEventListener('click', () => {
+        startBtn.disabled = true;
+        startBtn.textContent = '正在开启…';
+        startGestures();
+    });
+}
+
+function startGestures() {
+    const startBtn = document.getElementById('gesture-start');
     setStatus('正在加载手势模型…');
     initGestures().then((ok) => {
-        if (ok) return;
+        if (ok) {
+            if (startBtn) startBtn.textContent = '手势已开启';
+            return;
+        }
         console.info('[tree] 手势不可用，可用鼠标拖拽旋转、滚轮缩放，T / S 切换形态');
+        // 失败时恢复按钮，让用户能再试一次
+        if (startBtn) {
+            startBtn.disabled = false;
+            startBtn.textContent = '点这里开启手势';
+        }
     });
 }
 

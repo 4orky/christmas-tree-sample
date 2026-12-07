@@ -28,6 +28,45 @@ let video = null;
 let lastVideoTime = -1;
 let consecutiveErrors = 0;
 
+/* ---------- 数字手势选图 ---------- */
+
+// 同一个数字姿势要保持这么久才触发，防止手势切换途中的一闪而过误触
+const NUMBER_HOLD_MS = 500;
+
+let numberCandidate = 0;        // 正在计时的数字（0 = 没有候选）
+let numberCandidateSince = 0;   // 候选开始保持的时间戳
+let numberFired = false;        // 本次保持是否已经触发过（触发后要先松开才再次触发）
+
+function resetNumberCandidate() {
+    numberCandidate = 0;
+    numberFired = false;
+}
+
+/**
+ * 处理数字手势：保持满 NUMBER_HOLD_MS 才放大对应序号的照片，
+ * 放大走的是和捏合相同的 FOCUS 机制，只是目标按序号指定而不是随机。
+ */
+function handleNumberPose(count) {
+    const now = performance.now();
+    if (count !== numberCandidate) {
+        numberCandidate = count;
+        numberCandidateSince = now;
+        numberFired = false;
+    }
+
+    if (!numberFired && now - numberCandidateSince >= NUMBER_HOLD_MS) {
+        numberFired = true;
+        const photos = particleSystem.filter((p) => p.type === 'PHOTO');
+        const target = photos[count - 1];
+        if (target) {
+            STATE.mode = 'FOCUS';
+            STATE.focusTarget = target.mesh;
+        }
+    }
+
+    setStatus(numberFired ? `第 ${count} 张照片` : `伸出 ${count} 指 · 保持一下`);
+}
+
 /** @returns {Promise<boolean>} 手势是否成功启用 */
 export async function initGestures() {
     video = document.getElementById('webcam');
@@ -100,6 +139,7 @@ function predictWebcam() {
 function processGestures(result) {
     if (!result.landmarks?.length) {
         STATE.hand.detected = false;
+        resetNumberCandidate();
         setStatus('未检测到手');
         setDebug('—');
         return;
@@ -138,6 +178,24 @@ function processGestures(result) {
     );
 
     const g = CONFIG.gestures;
+
+    // 数字手势选图：数食指 / 中指 / 无名指里伸直的根数（指尖高于对应 PIP
+    // 关节算伸直），拇指不计入，小指必须收起。这样和握拳（0 指）、
+    // 张掌（四指全伸，小指是伸的）天然分开，不会互相误触。
+    // 命中数字姿势时直接接管这一帧：否则「伸 3 指」的平均伸展比会越过
+    // 张掌门槛被判成 SCATTER，或者被捏合判定抢走。
+    const fingerExtended = [8, 12, 16, 20].map(
+        (tip, i) => lm[tip].y < lm[[6, 10, 14, 18][i]].y
+    );
+    const raisedCount = fingerExtended.slice(0, 3).filter(Boolean).length;
+    const numberPose =
+        !fingerExtended[3] && raisedCount >= 1 && raisedCount <= 3 ? raisedCount : 0;
+
+    if (numberPose) {
+        handleNumberPose(numberPose);
+        return;
+    }
+    resetNumberCandidate();
 
     // 先判握拳：否则大拇指贴近食指时会被误判成「捏合」
     if (extensionRatio < g.fistExtensionRatio) {

@@ -1,76 +1,21 @@
 /**
- * 界面：加载遮罩、上传按钮、首次引导、保存图片、快捷键、状态条。
+ * 界面：加载遮罩、状态条、快捷键。
+ *
+ * 访客侧不提供任何改内容的控件（照片与文案在部署时写死），页面上只有
+ * 「点这里开启手势」按钮（在 main.js 里接线）和一段使用说明，
+ * 所以这里不再绑定上传 / 保存 / 帮助之类的按钮。
  */
 import { STATE } from './config.js';
-import { handleImageUpload } from './photos.js';
-import { saveImage } from './capture.js';
 import { isDemoMode } from './demo.js';
-
-const SEEN_KEY = 'grand-luxury-tree:onboarded';
 
 let statusEl = null;
 let debugEl = null;
-let onboardingEl = null;
 
 export function initUI() {
     statusEl = document.getElementById('status-info');
     debugEl = document.getElementById('debug-info');
-    onboardingEl = document.getElementById('onboarding');
-
-    document.getElementById('file-input').addEventListener('change', handleImageUpload);
-    document.getElementById('folder-input').addEventListener('change', handleImageUpload);
-    document.getElementById('save-btn').addEventListener('click', onSave);
-    document.getElementById('help-btn').addEventListener('click', () => toggleOnboarding(true));
-    document.getElementById('onboarding-close').addEventListener('click', () => toggleOnboarding(false));
 
     window.addEventListener('keydown', onKeyDown);
-
-    if (!isDemoMode() && !hasSeenOnboarding()) toggleOnboarding(true);
-}
-
-/* ---------- 首次引导 ---------- */
-
-function hasSeenOnboarding() {
-    // 隐私模式下 localStorage 会直接抛异常，读不到就当没看过，无伤大雅
-    try {
-        return localStorage.getItem(SEEN_KEY) === '1';
-    } catch {
-        return false;
-    }
-}
-
-function toggleOnboarding(show) {
-    if (!onboardingEl) return;
-    onboardingEl.hidden = !show;
-
-    if (show) return;
-    try {
-        localStorage.setItem(SEEN_KEY, '1');
-    } catch {
-        // 存不下就算了，下次再弹一遍也不是什么大问题
-    }
-}
-
-/* ---------- 保存图片 ---------- */
-
-async function onSave(e) {
-    const btn = e.currentTarget;
-    const label = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = 'Saving…';
-
-    try {
-        const ok = await saveImage();
-        btn.textContent = ok ? 'Saved' : 'Failed';
-    } catch (err) {
-        console.error('[tree] 保存图片失败', err);
-        btn.textContent = 'Failed';
-    }
-
-    setTimeout(() => {
-        btn.textContent = label;
-        btn.disabled = false;
-    }, 1600);
 }
 
 /* ---------- 快捷键 ---------- */
@@ -83,11 +28,6 @@ function onKeyDown(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     // 演示模式接管了形态切换，按键掺和进来只会打架
     if (isDemoMode()) return;
-
-    if (e.key === 'Escape') {
-        toggleOnboarding(false);
-        return;
-    }
 
     switch (e.key.toLowerCase()) {
         case 'h':
