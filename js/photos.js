@@ -102,8 +102,8 @@ export function addPhotoToScene(texture) {
     }
 
     // 按原图比例缩放，长边固定 1.2，避免照片被拉变形
-    let width = 1.2;
-    let height = 1.2;
+    let width = 3.0;
+    let height = 3.0;
     if (texture.image) {
         const aspect = texture.image.width / texture.image.height;
         if (aspect > 1) height = width / aspect;
@@ -121,7 +121,7 @@ export function addPhotoToScene(texture) {
 
     const group = new THREE.Group();
     group.add(frame, photo);
-    group.scale.setScalar(0.8);
+    group.scale.setScalar(1.0);
 
     photoMeshGroup.add(group);
     particleSystem.push(new Particle(group, 'PHOTO'));
@@ -156,7 +156,7 @@ export function updatePhotoLayout() {
         const normalizedH = (y + fullH / 2) / fullH;
 
         // 比树身半径再外扩 3，让照片浮在装饰物外面
-        const r = Math.max(CONFIG.particles.treeRadius * (1.0 - normalizedH), 1.0) + 3.0;
+        const r = Math.max(CONFIG.particles.treeRadius * (1.0 - normalizedH), 1.0) + 3.6;
         const angle = normalizedH * Math.PI * 2 * CONFIG.photos.loops + i * GOLDEN_ANGLE;
 
         p.posTree.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
