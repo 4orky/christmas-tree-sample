@@ -72,11 +72,18 @@ export async function initGestures() {
 
     try {
         const vision = await FilesetResolver.forVisionTasks(WASM_PATH);
-        handLandmarker = await HandLandmarker.createFromOptions(vision, {
-            baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'GPU' },
+        const makeOptions = (delegate) => ({
+            baseOptions: { modelAssetPath: MODEL_PATH, delegate },
             runningMode: 'VIDEO',
             numHands: 1,
         });
+        try {
+            handLandmarker = await HandLandmarker.createFromOptions(vision, makeOptions('GPU'));
+        } catch (gpuErr) {
+            console.warn('[tree] GPU 模式加载失败，改用 CPU 模式重试', gpuErr);
+            handLandmarker = await HandLandmarker.createFromOptions(vision, makeOptions('CPU'));
+        }
+        setStatus('模型就绪，正在开启摄像头…');
     } catch (err) {
         console.warn('[tree] 手势模型加载失败，仅鼠标模式可用', err);
         disableWebcamUI('手势模型加载失败 · 鼠标仍可操作');
@@ -94,6 +101,8 @@ export async function initGestures() {
         });
         video.srcObject = stream;
         video.addEventListener('loadeddata', predictWebcam, { once: true });
+        const wrapper = document.getElementById('webcam-wrapper');
+        if (wrapper) wrapper.style.display = '';
         setStatus('摄像头已开启，伸手试试');
         return true;
     } catch (err) {
