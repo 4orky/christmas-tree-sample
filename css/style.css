@@ -410,3 +410,45 @@ input[type='file'] {
 @media (prefers-reduced-motion: reduce) {
     #onboarding { animation: none; }
 }
+
+/* 右上角「说明」按钮与浮层 */
+#help-btn {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 90;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 215, 130, 0.55);
+    background: rgba(5, 13, 26, 0.55);
+    color: #ffd782;
+    font-size: 14px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+}
+#help-panel {
+    position: fixed;
+    top: 56px;
+    right: 14px;
+    z-index: 90;
+    max-width: min(320px, calc(100vw - 28px));
+    padding: 14px 34px 14px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 215, 130, 0.35);
+    background: rgba(5, 13, 26, 0.88);
+    color: #f3e9d2;
+    font-size: 14px;
+    line-height: 1.7;
+}
+#help-panel p { margin: 0; }
+#help-close {
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    border: none;
+    background: none;
+    color: #ffd782;
+    font-size: 18px;
+    cursor: pointer;
+}
