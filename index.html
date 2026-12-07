@@ -23,9 +23,9 @@
     <script type="importmap">
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-            "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/+esm"
+            "three": "./assets/vendor/three/build/three.module.js",
+            "three/addons/": "./assets/vendor/three/examples/jsm/",
+            "@mediapipe/tasks-vision": "./assets/vendor/mediapipe/vision_bundle.mjs"
         }
     }
     </script>
@@ -68,5 +68,7 @@
     </script>
 
     <script type="module" src="js/main.js"></script>
+    <div id="wx-tip" hidden style="position:fixed;top:0;left:0;right:0;z-index:200;padding:10px 16px;background:rgba(120,20,20,0.92);color:#fff;font-size:13px;line-height:1.6;text-align:center;">微信里打不开摄像头，请点右上角「···」，选择「在浏览器中打开」，再点开启手势。</div>
+    <script>if (/MicroMessenger/i.test(navigator.userAgent)) { document.getElementById('wx-tip').hidden = false; }</script>
 </body>
 </html>
